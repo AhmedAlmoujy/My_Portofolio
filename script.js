@@ -67,7 +67,7 @@ const observer = new IntersectionObserver((entries) => {
 }, observerOptions);
 
 // Observe cards for animation on scroll
-document.querySelectorAll('.skill-card, .stat-card, .timeline-item, .project-card, .social-btn').forEach(el => {
+document.querySelectorAll('.skill-card, .stat-card, .timeline-item, .social-btn').forEach(el => {
     el.style.opacity = '0';
     el.style.transform = 'translateY(30px)';
     el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
@@ -166,3 +166,193 @@ document.addEventListener('mousemove', (e) => {
 });
 
 console.log('🚀 Portfolio loaded successfully!');
+
+// ============================================
+// Projects Carousel
+// ============================================
+const carousel = {
+    track: document.querySelector('.projects-track'),
+    grid: document.querySelector('.projects-grid'),
+    cards: null,
+    prevBtn: document.querySelector('.carousel-btn-prev'),
+    nextBtn: document.querySelector('.carousel-btn-next'),
+    dots: document.querySelectorAll('.carousel-dot'),
+    currentIndex: 0,
+    cardWidth: 0,
+    isDragging: false,
+    startPos: 0,
+    currentTranslate: 0,
+    prevTranslate: 0,
+    isAnimating: false,
+    cloneCount: 0,
+
+    init() {
+        if (!this.track || !this.grid) return;
+        
+        // Get original cards before cloning
+        this.cards = Array.from(this.grid.children);
+        if (this.cards.length === 0) return;
+
+        this.setupInfinite();
+        this.calculateCardWidth();
+        this.attachEventListeners();
+        
+        // Initial position - use snapToSlide immediately
+        this.snapToSlide(this.currentIndex);
+        
+        // Show after init to prevent flash of unstyled content
+        this.grid.style.opacity = '1';
+
+        window.addEventListener('resize', () => {
+            this.calculateCardWidth();
+            this.snapToSlide(this.currentIndex);
+        });
+    },
+
+    setupInfinite() {
+        this.cloneCount = this.cards.length;
+        
+        // Clear dots logic if cards length changed
+        // (Assuming exactly 4 dots for 4 projects as in current HTML)
+        
+        // Clone for seamless loop
+        const firstClones = this.cards.map(card => card.cloneNode(true));
+        const lastClones = this.cards.map(card => card.cloneNode(true));
+        
+        firstClones.forEach(clone => this.grid.appendChild(clone));
+        [...lastClones].reverse().forEach(clone => this.grid.insertBefore(clone, this.grid.firstChild));
+
+        this.currentIndex = this.cloneCount; 
+    },
+
+    calculateCardWidth() {
+        const card = this.grid.children[0];
+        if (!card) return;
+        
+        const style = window.getComputedStyle(this.grid);
+        const gap = parseFloat(style.gap) || 0;
+        this.cardWidth = card.getBoundingClientRect().width + gap;
+    },
+
+    attachEventListeners() {
+        this.prevBtn?.addEventListener('click', () => this.prev());
+        this.nextBtn?.addEventListener('click', () => this.next());
+
+        this.dots.forEach((dot, index) => {
+            dot.addEventListener('click', () => this.goToSlide(index + this.cloneCount));
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') this.prev();
+            if (e.key === 'ArrowRight') this.next();
+        });
+
+        this.track.addEventListener('mousedown', this.dragStart.bind(this));
+        this.track.addEventListener('touchstart', this.dragStart.bind(this));
+        
+        window.addEventListener('mousemove', this.drag.bind(this));
+        window.addEventListener('touchmove', this.drag.bind(this));
+        
+        window.addEventListener('mouseup', this.dragEnd.bind(this));
+        window.addEventListener('touchend', this.dragEnd.bind(this));
+
+        this.grid.addEventListener('transitionend', () => this.handleSnap());
+    },
+
+    dragStart(e) {
+        if (this.isAnimating) return;
+        this.isDragging = true;
+        this.startPos = this.getPositionX(e);
+        this.track.style.cursor = 'grabbing';
+        this.grid.style.transition = 'none';
+    },
+
+    drag(e) {
+        if (!this.isDragging) return;
+        const currentPosition = this.getPositionX(e);
+        const diff = currentPosition - this.startPos;
+        this.currentTranslate = this.prevTranslate + diff;
+        this.grid.style.transform = `translateX(${this.currentTranslate}px)`;
+    },
+
+    dragEnd() {
+        if (!this.isDragging) return;
+        this.isDragging = false;
+        this.track.style.cursor = 'grab';
+        
+        const movedBy = this.currentTranslate - this.prevTranslate;
+        
+        if (Math.abs(movedBy) > 50) {
+            if (movedBy < 0) this.next();
+            else this.prev();
+        } else {
+            this.updateCarousel();
+        }
+    },
+
+    getPositionX(e) {
+        return e.type.includes('mouse') ? e.pageX : e.touches[0].clientX;
+    },
+
+    next() {
+        if (this.isAnimating) return;
+        this.isAnimating = true;
+        this.currentIndex++;
+        this.updateCarousel();
+    },
+
+    prev() {
+        if (this.isAnimating) return;
+        this.isAnimating = true;
+        this.currentIndex--;
+        this.updateCarousel();
+    },
+
+    goToSlide(index) {
+        if (this.isAnimating) return;
+        this.isAnimating = true;
+        this.currentIndex = index;
+        this.updateCarousel();
+    },
+
+    updateCarousel() {
+        this.grid.style.transition = 'transform 0.4s cubic-bezier(0.25, 1, 0.5, 1)';
+        const translateX = -this.currentIndex * this.cardWidth;
+        this.grid.style.transform = `translateX(${translateX}px)`;
+        this.prevTranslate = translateX;
+        this.currentTranslate = translateX;
+        this.updateDots();
+    },
+
+    snapToSlide(index) {
+        this.grid.style.transition = 'none';
+        const translateX = -index * this.cardWidth;
+        this.grid.style.transform = `translateX(${translateX}px)`;
+        this.prevTranslate = translateX;
+        this.currentTranslate = translateX;
+        this.updateDots();
+    },
+
+    handleSnap() {
+        this.isAnimating = false;
+        if (this.currentIndex < this.cloneCount) {
+            this.currentIndex = this.currentIndex + this.cards.length;
+            this.snapToSlide(this.currentIndex);
+        }
+        else if (this.currentIndex >= this.cloneCount + this.cards.length) {
+            this.currentIndex = this.currentIndex - this.cards.length;
+            this.snapToSlide(this.currentIndex);
+        }
+    },
+
+    updateDots() {
+        if (!this.dots.length) return;
+        const activeIndex = (this.currentIndex - this.cloneCount + this.cards.length) % this.cards.length;
+        this.dots.forEach((dot, index) => {
+            dot.classList.toggle('active', index === activeIndex);
+        });
+    }
+};
+
+// Initialize after everything is loaded to get proper dimensions
+window.addEventListener('load', () => carousel.init());

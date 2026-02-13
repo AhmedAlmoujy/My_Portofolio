@@ -120,7 +120,7 @@
                             <div class="stat-label">Years Experience</div>
                         </div>
                         <div class="stat-card">
-                            <div class="stat-number">15+</div>
+                            <div class="stat-number">16+</div>
                             <div class="stat-label">Projects Completed</div>
                         </div>
                         <div class="stat-card">
@@ -209,8 +209,16 @@
                 <span class="section-label">My Works</span>
                 <h2 class="section-title">Featured Projects</h2>
             </div>
-            <div class="projects-grid">
-                <div class="project-card">
+            <div class="projects-carousel">
+                <button class="carousel-btn carousel-btn-prev" aria-label="Previous project">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+                
+                <div class="projects-track">
+                    <div class="projects-grid">
+                        <div class="project-card">
                     <div class="project-image">
                         <img src="assets/ecommerce_new.png" alt="E-Commerce Project">
                         <div class="project-overlay">
@@ -280,6 +288,45 @@
                             <span class="tag">UI/UX</span>
                         </div>
                     </div>
+                </div>
+
+                <div class="project-card">
+                    <div class="project-image">
+                        <img src="assets/edupath_project.png" alt="EduPath - Educational Platform">
+                        <div class="project-overlay">
+                            <a href="https://ahmedalmoujy.github.io/EduPath/" target="_blank" class="project-link">
+                                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                                <span>View Live</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="project-content">
+                        <span class="project-category">Education Technology</span>
+                        <h3 class="project-title">EduPath</h3>
+                        <p class="project-desc">A comprehensive educational platform designed for beginners, offering structured learning paths in programming fundamentals, AI Engineering, and Cybersecurity with expert guidance.</p>
+                        <div class="project-tags">
+                            <span class="tag">HTML</span>
+                            <span class="tag">CSS</span>
+                            <span class="tag">JavaScript</span>
+                            <span class="tag">Supabase</span>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+                
+                <button class="carousel-btn carousel-btn-next" aria-label="Next project">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+                
+                <div class="carousel-dots">
+                    <button class="carousel-dot active" data-index="0" aria-label="Go to project 1"></button>
+                    <button class="carousel-dot" data-index="1" aria-label="Go to project 2"></button>
+                    <button class="carousel-dot" data-index="2" aria-label="Go to project 3"></button>
+                    <button class="carousel-dot" data-index="3" aria-label="Go to project 4"></button>
                 </div>
             </div>
 
